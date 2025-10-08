@@ -75,6 +75,7 @@ import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
 import org.fossify.messages.models.NamePhoto
 import org.fossify.messages.models.RecycleBinMessage
+import org.textretary.forofm.notificationfilter
 import org.xmlpull.v1.XmlPullParserException
 import java.io.FileNotFoundException
 
@@ -1031,17 +1032,22 @@ fun Context.showReceivedMessageNotification(
 ) {
     val privateCursor = getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
     ensureBackgroundThread {
+
+        val filter : notificationfilter = notificationfilter(messageId)
         val senderName = getNameFromAddress(address, privateCursor)
 
-        Handler(Looper.getMainLooper()).post {
-            notificationHelper.showMessageNotification(
-                messageId = messageId,
-                address = address,
-                body = body,
-                threadId = threadId,
-                bitmap = bitmap,
-                sender = senderName
-            )
+        if (filter.ShouldNotify())
+        {
+            Handler(Looper.getMainLooper()).post {
+                notificationHelper.showMessageNotification(
+                    messageId = messageId,
+                    address = address,
+                    body = body,
+                    threadId = threadId,
+                    bitmap = bitmap,
+                    sender = senderName
+                )
+            }
         }
     }
 }
